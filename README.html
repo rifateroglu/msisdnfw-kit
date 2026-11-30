@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSISDN Apache Kit — Kurulum ve İşletim Rehberi</title>
+<style>
+:root{--ink:#142a3a;--muted:#53697a;--green:#087c62;--line:#dce5e9;--paper:#f3f6f7;--nav:#112a3b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:15px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--paper)}
+aside{position:fixed;width:245px;inset:0 auto 0 0;background:var(--nav);color:#d6e3eb;padding:32px 23px;overflow:auto}aside .brand{font-size:21px;font-weight:750;color:white;line-height:1.3}aside .edition{font-size:12px;color:#9db4c3;margin:10px 0 29px}aside a{display:block;text-decoration:none;color:#d6e3eb;padding:8px 10px;border-radius:6px;font-size:14px}aside a:hover{background:#234355;color:white}
+main{margin-left:245px;max-width:1250px;padding:42px 48px 70px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}h1{font-size:39px;line-height:1.17;letter-spacing:-1.1px;margin:12px 0 16px}h2{font-size:24px;line-height:1.3;letter-spacing:-.4px;margin:0 0 20px}h3{font-size:17px;margin:25px 0 9px}p{margin:10px 0 15px}.lead{max-width:760px;color:var(--muted);font-size:17px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin:23px 0}.badge{font-size:12px;font-weight:650;border:1px solid var(--line);background:white;border-radius:20px;padding:5px 12px}.badge.green{background:#e3f3ec;color:#075e4a;border-color:#b8dfd0}
+section{scroll-margin-top:25px;background:white;border:1px solid var(--line);border-radius:12px;padding:29px 31px;margin-top:25px}.note{border-left:4px solid var(--green);background:#edf7f3;border-radius:0 7px 7px 0;padding:15px 18px;margin:20px 0}.note.warn{background:#fff5e5;border-color:#b67716}.note strong{display:block;margin-bottom:3px}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.metric{border-top:3px solid var(--green);background:#f4f8f7;padding:14px}.metric b{font-size:23px;display:block}.metric span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th{text-align:left;color:#435a6a;background:#f3f6f7}th,td{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}p code,td code,li code{background:#eef3f5;padding:2px 5px;border-radius:4px}.code{position:relative;margin:13px 0 19px}pre{background:#102737;color:#e4eef4;padding:20px 90px 20px 19px;border-radius:8px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}pre code{font:inherit;overflow-wrap:normal}button.copy{position:absolute;right:10px;top:10px;border:1px solid #526a7a;background:#244252;color:#edf6fa;border-radius:5px;padding:5px 9px;font:11px system-ui;cursor:pointer}.step{display:flex;gap:13px;margin:15px 0}.num{width:28px;height:28px;border-radius:50%;background:#e0f1e9;color:#07654f;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800}.step p{margin:0}.step strong{display:block}.compact li{margin:7px 0}footer{margin-top:28px;font-size:12px;color:var(--muted)}.table-wrap{overflow:auto}
+@media(max-width:900px){aside{position:static;width:auto;padding:21px}aside .edition{margin:7px 0 13px}aside nav{display:flex;flex-wrap:wrap;gap:3px}aside a{font-size:12px;padding:5px 8px}main{margin:0;padding:25px 18px}h1{font-size:31px}.grid{grid-template-columns:1fr}section{padding:23px 19px}}
+@media print{aside,button.copy{display:none}main{margin:0;padding:0;max-width:none}body{font-size:11px;background:white}section{break-inside:avoid;padding:16px;margin-top:15px}pre{white-space:pre-wrap;padding:12px;color:#111;background:#f3f3f3;border:1px solid #ccc}h1{font-size:27px}h2{font-size:19px}.badges{margin:10px 0}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<aside>
+<div class="brand">MSISDN<br>Apache Kit</div>
+<div class="edition">Sürüm 1.0.0 · 21 Ekim 2026<br>Kurulum ve işletim rehberi</div>
+<nav aria-label="İçindekiler">
+<a href="#baslangic">01 · Hızlı başlangıç</a>
+<a href="#akis">02 · Nasıl çalışır?</a>
+<a href="#kurulum">03 · Kurulum</a>
+<a href="#vhost">04 · VirtualHost ayarları</a>
+<a href="#kontrol">05 · Kontrol ve loglar</a>
+<a href="#geri-alma">06 · Rollback / tekrar dönüş</a>
+<a href="#sorunlar">07 · Sorun giderme</a>
+<a href="#kapsam">08 · Kapsam ve doğrulama</a>
+<a href="#dosyalar">09 · Dosyalar</a>
+</nav>
+</aside>
+<main>
+<header>
+<div class="eyebrow">Apache 2.4 · TLS ClientHello · Extension 1000</div>
+<h1>MSISDN’yi al.<br>TLS akışını tamamla.</h1>
+<p class="lead">Operatörün ClientHello’ya eklediği MSISDN verisini okuyan, eklenen extension’ı OpenSSL’den önce çıkaran ve numarayı HTTP isteğine taşıyan modülün kurulum paketi.</p>
+<div class="badges"><span class="badge green">MSISDNForwarding On</span><span class="badge">TCP / 443</span><span class="badge">X-GSM-NUMBER</span><span class="badge">Kaynak kod + geri dönüş</span></div>
+<div class="note"><strong>Hangi sürüm paketlendi?</strong>Sohbette mevcut <code>mod_msisdn.c</code> dosyasına uygulanan ve kullanıcı tarafından çalıştığı bildirilen son yamanın mantığı esas alınmıştır. İlk paketteki <code>MSISDNStripTLS</code> / <code>MSISDNStripHost</code> direktifleri bu sürümde yoktur. Sunucudan binary kopyalanmamıştır; modül hedef sunucuda yeniden derlenir.</div>
+</header>
+
+<section id="baslangic">
+<h2>01 · Hızlı başlangıç</h2>
+<p>Ubuntu/Debian Apache düzeninde, root olarak çalıştırın. Arşivi web kökünün dışında açın.</p>
+<div class="code"><pre><code>unzip /root/msisdn-apache-kit-v1.0.0.zip -d /root/
+cd /root/msisdn-apache-kit
+bash install.sh</code></pre></div>
+<p>Sonra MSISDN işlemi uygulanacak mevcut HTTPS VirtualHost bloklarına şu satırları ekleyin:</p>
+<div class="code"><pre><code>SSLEngine On
+MSISDNForwarding On</code></pre></div>
+<div class="code"><pre><code>apache2ctl configtest &amp;&amp; systemctl restart apache2</code></pre></div>
+<div class="note warn"><strong>İşletim etkisi</strong>Kurulum ve geri dönüş scriptleri Apache’yi yeniden başlatır; mevcut bağlantılar kısa süreli kesilir. Kurulum scripti VirtualHost, sertifika, proxy, PHP veya SSLProtocol ayarlarınızı değiştirmez.</div>
+</section>
+
+<section id="akis">
+<h2>02 · Nasıl çalışır?</h2>
+<div class="step"><span class="num">1</span><p><strong>ClientHello sunucuya gelir</strong>Operatör, mobil abonenin ClientHello mesajına extension <code>1000</code> eklemiştir.</p></div>
+<div class="step"><span class="num">2</span><p><strong>MSISDN okunur ve aynı bağlantıda saklanır</strong>Veri biçimi: iki bayt big-endian uzunluk + <code>905…</code> ile başlayan 12 ASCII rakam. Ortak mobil IP üzerinden numara eşleştirmesi yapılmaz.</p></div>
+<div class="step"><span class="num">3</span><p><strong>Eklenen alan çıkarılır</strong>Extension başlığı ve verisi çıkarılır; handshake ve extension uzunlukları güncellenir, TLS kayıtları yeniden oluşturulur.</p></div>
+<div class="step"><span class="num">4</span><p><strong>OpenSSL normal TLS doğrulamasını yapar</strong>Sertifika, MAC/AEAD ve Finished doğrulamaları kapatılmaz.</p></div>
+<div class="step"><span class="num">5</span><p><strong>Numara HTTP isteğine eklenir</strong>TLS tamamlanıp aynı hosta HTTP isteği geldiğinde <code>X-GSM-NUMBER</code> eklenir. Test işareti <code>X-RIFAT: EROGLU</code> korunur.</p></div>
+<div class="grid"><div class="metric"><b>18 bayt</b><span>Örnekte çıkarılan extension başlığı + veri</span></div><div class="metric"><b>1941 → 1923</b><span>Örnek TLS kayıt payload uzunluğu</span></div><div class="metric"><b>1832 → 1814</b><span>Örnek extension listesi uzunluğu</span></div></div>
+<p class="muted">Varsayım: Tarayıcının orijinal ClientHello’su, extension 1000’in çıkarılması ve ilgili uzunlukların düzeltilmesiyle geri elde edilebilir. Operatör başka alanları da değiştiriyorsa ek uyarlama gerekebilir.</p>
+</section>
+
+<section id="kurulum">
+<h2>03 · Kurulum</h2>
+<h3>A. Önkoşulları kurun</h3>
+<div class="code"><pre><code>apt update
+apt install apache2-dev build-essential python3 unzip</code></pre></div>
+<p><code>mod_ssl</code> ve çalışan bir HTTPS VirtualHost gereklidir. Mevcut HTTPS çalışıyorsa SSL modülü genellikle zaten açıktır. Yeni sunucuda gerekiyorsa <code>a2enmod ssl</code> ile etkinleştirin.</p>
+<h3>B. Arşivi açın ve dosyaları kontrol edin</h3>
+<div class="code"><pre><code>unzip /root/msisdn-apache-kit-v1.0.0.zip -d /root/
+cd /root/msisdn-apache-kit
+sha256sum -c SHA256SUMS</code></pre></div>
+<h3>C. Kurulumu çalıştırın</h3>
+<div class="code"><pre><code>bash install.sh</code></pre></div>
+<p>Script önce <code>apxs</code>/<code>apxs2</code> ile bu sunucu için derler. Derleme başarısızsa sistem modülü değiştirilmez. Ardından eski modül, kaynak dosya, <code>msisdn.load</code> ve etkinlik bağlantısı yedeklenir; yeni modül yüklenir ve Apache yeniden başlatılır. Sonraki bir kurulum adımı başarısızsa önceki dosyalar geri yüklenmeye çalışılır; yedek yolu ekrana yazılır.</p>
+<div class="table-wrap"><table><thead><tr><th>Konum</th><th>İşlev</th></tr></thead><tbody><tr><td><code>/root/msisdn-apache/mod_msisdn.c</code></td><td>Kurulan sürümün kaynak kopyası</td></tr><tr><td><code>apxs -q LIBEXECDIR</code></td><td>Apache modül dizini; <code>mod_msisdn.so</code> burada yüklenir</td></tr><tr><td><code>/etc/apache2/mods-available/msisdn.load</code></td><td>Modül yükleme tanımı</td></tr><tr><td><code>/root/msisdn-deployments/…</code></td><td>Kurulum öncesi ve sonrası kaynak/binary/config görüntüleri</td></tr><tr><td><code>/root/msisdn-last-deployment-path</code></td><td>Son kurulumun yedek dizini</td></tr></tbody></table></div>
+<p>Yalnızca derlemek, sistemi değiştirmemek için:</p>
+<div class="code"><pre><code>bash build.sh</code></pre></div>
+<div class="note"><strong>Eski paketten geçiş</strong>Önceki ayrı paketle <code>/etc/apache2/conf-enabled/msisdn-strip.conf</code> oluşturulduysa, bu sürümün tanımadığı eski direktifleri yüklememek için kurulumdan önce <code>a2disconf msisdn-strip</code> çalıştırın. Bu paket o eski global config’i yönetmez. VirtualHost’lardaki <code>MSISDNForwarding On</code> satırları kalabilir.</div>
+</section>
+
+<section id="vhost">
+<h2>04 · VirtualHost ayarları</h2>
+<p>Bu satırları hedef sitenin <strong>mevcut 443 bloğuna</strong> ekleyin; ikinci bir aynı isimli VirtualHost oluşturmayın. <code>SSLEngine On</code> zaten varsa tekrar yazmayın.</p>
+<div class="code"><pre><code>&lt;VirtualHost *:443&gt;
+    ServerName msisdn.example.com
+    SSLEngine On
+    MSISDNForwarding On
+
+    # Mevcut DocumentRoot / proxy ve sertifika ayarlarınız kalır.
+&lt;/VirtualHost&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Durum</th><th>Yapılacak işlem</th></tr></thead><tbody><tr><td>HTTP / port 80</td><td><code>SSLEngine On</code> eklemeyin. MSISDN TLS işlemi 443 içindir.</td></tr><tr><td>Enrichment uygulanan HTTPS domain</td><td>O domainin 443 bloğuna <code>MSISDNForwarding On</code> ekleyin.</td></tr><tr><td>Aynı IP’de admin veya başka domain</td><td>Operatör bu bağlantılara da extension ekliyorsa onun 443 bloğunda da açın. İsteklere numara header’ı eklenebileceğini dikkate alın.</td></tr><tr><td>Enrichment uygulanmayan domain</td><td>MSISDN direktifini eklemek gerekmez; normal HTTPS ayarı korunur.</td></tr><tr><td>Yeni sunucu / farklı domain</td><td>Domain C koduna sabitlenmemiştir. Açık VirtualHost’un <code>ServerName</code> ve tam <code>ServerAlias</code> isimleri kullanılır; wildcard eşleştirme yapılmaz.</td></tr></tbody></table></div>
+<h3>sites-available / sites-enabled kontrolü</h3>
+<p><code>sites-enabled</code> içindeki dosya genellikle <code>sites-available</code> dosyasına sembolik bağlantıdır. Bağımsız kopyaysa available dosyasını düzenlemeniz aktif ayarı değiştirmez.</p>
+<div class="code"><pre><code>ls -l /etc/apache2/sites-enabled/SITE-DOSYASI.conf
+readlink -f /etc/apache2/sites-enabled/SITE-DOSYASI.conf</code></pre></div>
+<p>Bağımsız dosyaları içeriklerini karşılaştırmadan topluca linke çevirmeyin. Daha önce karşılaşılan farklı HTTP → HTTPS yönlendirme ayarları bu sırada değişebilir.</p>
+<h3>Değişikliği uygula</h3>
+<div class="code"><pre><code>apache2ctl configtest &amp;&amp; systemctl restart apache2</code></pre></div>
+<p>Bu sürümde tek gerekli özel direktif <code>MSISDNForwarding On</code>’dur. Varsayılan kapalıdır; ana sunucu ayarından miras alınmasına güvenmeden ilgili VirtualHost’a yazın. TLS sürümünü düşürmek veya şifre doğrulamasını kapatmak gerekmez.</p>
+</section>
+
+<section id="kontrol">
+<h2>05 · Kontrol ve loglar</h2>
+<div class="code"><pre><code>cd /root/msisdn-apache-kit
+bash diagnose.sh</code></pre></div>
+<p>Script salt okunurdur; sürüm, config kontrolü, modül etkinliği, ilgili direktifler, symlink olmayan site dosyaları ve son modül loglarını gösterir.</p>
+<div class="code"><pre><code>grep -R -h 'mod_msisdn:' /var/log/apache2 \
+  --include='*error*' | tail -n 30</code></pre></div>
+<div class="code"><pre><code>mod_msisdn: STRIP host=msisdn.example.com removed=18 decoded=1 hello=1941-&gt;1923
+mod_msisdn: HTTP ... host=msisdn.example.com state=yes number_present=1</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Kayıt</th><th>Anlamı</th></tr></thead><tbody><tr><td><code>STRIP … decoded=1</code></td><td>MSISDN okundu, extension ham TLS girişinden çıkarıldı. Tek başına handshake başarısı değildir.</td></tr><tr><td><code>HTTP … number_present=1</code></td><td>HTTP aşamasına ulaşıldı ve numara request header’ına eklendi.</td></tr><tr><td><code>state=yes number_present=0</code></td><td>Filtre bağlantıda mevcut; uygun numara bulunmamış veya istek hostu saklanan SNI ile eşleşmemiş olabilir.</td></tr><tr><td><code>state=no</code></td><td>O bağlantıda bu filtrenin durumu yok. Modül etkinliği, port ve VirtualHost ayarlarını inceleyin.</td></tr></tbody></table></div>
+<p>TLS logu ana Apache error loguna veya varsayılan 443 VirtualHost loguna düşebilir; yalnızca hedef sitenin logunu aramak yeterli olmayabilir. Loglar numarayı açıkça yazmaz. Header doğrulamasını PHP/.NET tarafındaki <strong>gelen istek</strong> üzerinde yapın; bunlar browser’a dönen response header’ları değildir.</p>
+<p>Mobil operatör üzerinden siteyi açın; Wi-Fi genellikle MSISDN extension’ı içermez. Mevcut bağlantılar yerine yeni TLS bağlantısı oluşması için tarayıcıyı tamamen kapatıp açın. Aynı IP tek başına abone veya bağlantı eşleşmesi sayılmaz.</p>
+</section>
+
+<section id="geri-alma">
+<h2>06 · Rollback ve çalışan sürüme tekrar dönüş</h2>
+<h3>Kurulum öncesine dön</h3>
+<div class="code"><pre><code>bash "$(cat /root/msisdn-last-deployment-path)/rollback.sh"</code></pre></div>
+<h3>Rollback’i geri al, bu düzeltmeye tekrar dön</h3>
+<div class="code"><pre><code>bash "$(cat /root/msisdn-last-deployment-path)/rollforward.sh"</code></pre></div>
+<p>İki işlem de <strong>C kaynağını, derlenmiş .so dosyasını ve modülün önceki/sonraki yükleme durumunu birlikte</strong> geri getirir. Eski kaynakla yanlışlıkla yeniden derleme yapmanıza gerek kalmaz. Birden fazla kurulum varsa belirli yedek dizinini seçebilirsiniz:</p>
+<div class="code"><pre><code>bash /root/msisdn-deployments/YEDEK-DIZINI/rollback.sh
+bash /root/msisdn-deployments/YEDEK-DIZINI/rollforward.sh</code></pre></div>
+<div class="note warn"><strong>VirtualHost ayarları ayrı tutulur</strong>Geri dönüş scriptleri VirtualHost dosyalarını değiştirmez. Modül ilk kez kurulmuşsa ve rollback modülü kaldırıyorsa, sonradan eklediğiniz <code>MSISDNForwarding</code> direktiflerini önce yorumlayın; aksi hâlde configtest bilinmeyen direktif hatası verir ve restart yapılmaz. Rollforward sonrasında bu satırları tekrar açın.</div>
+<p>Kurulum öncesinde modül açıksa rollback eski modülü açık bırakır; kapalıysa kapalı duruma döndürür. <code>a2dismod msisdn</code> rollback ile aynı işlem değildir. Operatör enrichment uygulamaya devam ederken eski okuyucuya dönmek veya modülü kapatmak mobil TLS hatasını geri getirebilir.</p>
+</section>
+
+<section id="sorunlar">
+<h2>07 · Sorun giderme</h2>
+<div class="table-wrap"><table><thead><tr><th>Belirti</th><th>Kontrol</th></tr></thead><tbody>
+<tr><td><code>apxs bulunamadı</code></td><td><code>apache2-dev</code> ve <code>build-essential</code> kurun; <code>apxs2</code> de otomatik aranır.</td></tr>
+<tr><td>Derleme hatası</td><td>Apache/API sürümü farklı olabilir. Tam derleyici çıktısını alın. Binary başka sunucudan kopyalanmamalı; o sunucuda derlenmelidir.</td></tr>
+<tr><td><code>Invalid command MSISDNStripTLS</code></td><td>Eski paketin global config’i kalmıştır. <code>a2disconf msisdn-strip</code> ile eski dosyayı devreden çıkarın.</td></tr>
+<tr><td><code>Invalid command MSISDNForwarding</code></td><td>Modül yüklenmiyor veya kapalı. <code>msisdn.load</code>, <code>a2enmod msisdn</code> ve modül yolunu kontrol edin.</td></tr>
+<tr><td>Modül açık, STRIP yok</td><td>Yeni mobil bağlantıda extension var mı? Doğru SNI için 443 bloğunda On yazılı mı? Yanlış enabled kopyası mı düzenleniyor?</td></tr>
+<tr><td>STRIP var, HTTP kaydı yok</td><td>El sıkışması hâlâ tamamlanmıyor olabilir. TLS doğrulamasını kapatmayın; operatörün başka alanları değiştirip değiştirmediğini paket kaydıyla inceleyin.</td></tr>
+<tr><td>Numara uygulamaya ulaşmıyor</td><td>HTTP logundaki number_present değerine, proxy/header ayarlarına ve uygulamanın okuduğu header adına bakın.</td></tr>
+<tr><td>Sadece Wi-Fi açılıyor</td><td>Operatörün mobil TLS yolunu inceleyin. Wi-Fi başarısı mobil enrichment akışının doğrulandığı anlamına gelmez.</td></tr>
+<tr><td>Rollback sonrası tekrar kurulum</td><td>Önce <code>rollforward.sh</code> kullanın. Eski kaynağı derleyerek çalışan düzeltmenin üstüne yazmayın.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="kapsam">
+<h2>08 · Kapsam ve doğrulama</h2>
+<ul class="compact">
+<li>Port kodda <strong>TCP/443</strong> ile sınırlıdır; 8443 gibi başka portlar bu sürümde işlenmez.</li>
+<li>Özel decoder yalnızca <strong>iki bayt uzunluk + 12 ASCII rakam, 905…</strong> biçimini kabul eder. Ülke/format değişikliği kod uyarlaması gerektirir.</li>
+<li>ClientHello, TCP parçaları veya birden fazla plaintext TLS handshake kaydı hâlinde gelebilir. TLS 1.3 HRR sonrasındaki ikinci ClientHello ve compatibility CCS ele alınır.</li>
+<li>ClientHello üst sınırı 65.536 bayt, ham tampon üst sınırı 131.072 bayttır. Desteklenmeyen ClientHello biçimleri değiştirilmeden OpenSSL’e bırakılır.</li>
+<li>QUIC/HTTP3, TLS 1.2 şifreli renegotiation ve wildcard SNI eşleştirmesi kapsam dışıdır.</li>
+<li>HTTP/2 bağlantısının başka bir host için kullanılması durumunda, saklanan numara farklı hosta aktarılmaz.</li>
+<li><code>X-RIFAT: EROGLU</code> tüm işlenen HTTP isteklerine eklenen test işaretidir. Üretimde kaldırılması istenirse <code>inject_header()</code> içindeki ilgili satır düzenlenebilir.</li>
+<li>Tanı logları warning seviyesindedir; yoğun trafikte log hacmi izlenmelidir.</li>
+</ul>
+<div class="note warn"><strong>MSISDN, doğrulanmış kullanıcı kimliği değildir</strong>Bu extension şifresiz metadata taşır ve istemci tarafından taklit edilebilir. MSISDN header’ını admin girişi, hesap erişimi veya ödeme onayının tek dayanağı yapmayın.</div>
+<h3>Bu paket için ne doğrulandı?</h3>
+<p>Kullanıcı, son dosya yamasının kendi sunucusunda mobil erişim sorununu çözdüğünü bildirdi. Paket aynı parser ve giriş filtresi uygulamasını içerir. Sağlanan 1.946 baytlık gerçek ClientHello’da 18 baytlık çıkarma ve uzunluk düzeltmeleri yerelde kontrol edildi; diğer extension baytları korundu.</p>
+<p>Hazırlama ortamında Apache development başlıkları/apxs bulunmadığından <strong>bu paket burada tam Apache modülü olarak derlenmedi</strong>. Hedef sunucuda <code>install.sh</code> ilk olarak derleme yapar. Başka operatör, Apache sürümü veya ağ yolu için başarı garantisi verilmez.</p>
+</section>
+
+<section id="dosyalar">
+<h2>09 · Paket içeriği</h2>
+<table><thead><tr><th>Dosya</th><th>Amaç</th></tr></thead><tbody>
+<tr><td><a href="mod_msisdn.c">mod_msisdn.c</a></td><td>Tam ve bağımsız kaynak; eski dosya yamalayıcısına ihtiyaç duymaz</td></tr>
+<tr><td><a href="build.sh">build.sh</a></td><td>Sistemi değiştirmeden hedef sunucuda derleme</td></tr>
+<tr><td><a href="install.sh">install.sh</a></td><td>Derleme, yedek, modül kurulumu ve restart</td></tr>
+<tr><td><a href="rollback.sh">rollback.sh</a></td><td>Kurulum öncesi kaynak/binary/config durumuna dönüş</td></tr>
+<tr><td><a href="rollforward.sh">rollforward.sh</a></td><td>Kurulum sonrası düzeltilmiş sürüme tekrar dönüş</td></tr>
+<tr><td><a href="state.py">state.py</a></td><td>Dosya/symlink durumlarını saklama ve atomik geri yükleme yardımcısı</td></tr>
+<tr><td><a href="diagnose.sh">diagnose.sh</a></td><td>Salt okunur tanı çıktısı</td></tr>
+<tr><td><a href="vhost-example.conf">vhost-example.conf</a></td><td>Mevcut HTTPS bloğuna uygulanacak örnek</td></tr>
+<tr><td><a href="SHA256SUMS">SHA256SUMS</a> · <a href="VERSION">VERSION</a></td><td>Dosya bütünlüğü ve paket sürümü</td></tr>
+</tbody></table>
+<p class="muted">Bu HTML dosyası çevrimdışı çalışır; harici font, CDN veya JavaScript kütüphanesi kullanmaz. Yazdırarak PDF olarak da saklayabilirsiniz.</p>
+</section>
+<footer>MSISDN Apache Kit 1.0.0 · Kaynak sürüm · 21 Ekim 2026 · Kullanıcıya özel kurulum dokümantasyonu</footer>
+</main>
+<script>
+document.querySelectorAll('.code').forEach(function(box){
+ var button=document.createElement('button');button.className='copy';button.textContent='Kopyala';
+ button.addEventListener('click',async function(){var value=box.querySelector('code').textContent;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);}else{throw Error();}button.textContent='Kopyalandı';}
+ catch(e){var range=document.createRange();range.selectNodeContents(box.querySelector('code'));var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='Seçildi · Ctrl+C';}
+ setTimeout(function(){button.textContent='Kopyala';},2200);});box.appendChild(button);
+});
+</script>
+</body>
+</html>
